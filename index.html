@@ -1,0 +1,285 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LearnLoop | Case Study</title>
+    <link rel="stylesheet" href="../../project.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="../../index.html">← Aden Osman / Portfolio</a>
+        <span>02 · PRODUCT ANALYTICS</span>
+    </header>
+
+    <section class="banner lavender">
+        <div class="eyebrow">EDTECH · ACTIVATION & RETENTION</div>
+
+        <h1>LearnLoop<span>.</span></h1>
+
+        <p>
+            Diagnose a fictional learning app's activation funnel and
+            propose a measurable experiment.
+        </p>
+
+        <div class="tags">
+            <span>Metrics</span>
+            <span>Funnel</span>
+            <span>Retention</span>
+            <span>Experimentation</span>
+        </div>
+    </section>
+
+    <main class="content">
+
+        <div class="notice">
+            <b>SYNTHETIC DATA ONLY</b>
+            <p>
+                All figures are simulated for portfolio practice, not real
+                customer behaviour. SQL is an example query pattern against
+                the documented illustrative event schema.
+            </p>
+        </div>
+
+        <div class="row">
+            <div>
+                <div class="eyebrow">01 / BUSINESS QUESTION</div>
+                <h2>Where does the learning journey lose momentum?</h2>
+            </div>
+
+            <p>
+                Assume a fictional language-learning product wants more
+                new learners to complete a first lesson and return the
+                following week. This case explores a sample funnel and
+                retention pattern, then frames a testable intervention.
+            </p>
+        </div>
+
+        <div class="eyebrow">02 / INTERACTIVE ANALYTICS</div>
+
+        <h2>Explore the illustrative funnel</h2>
+
+        <p class="muted">
+            Change acquisition segment to compare synthetic cohorts.
+        </p>
+
+        <div class="app">
+
+            <div class="apphead">
+                <div>
+                    <b>LearnLoop analytics</b>
+                    <small>VISIT → SIGN UP → LEARN → COMPLETE</small>
+                </div>
+
+                <select id="segment">
+                    <option value="all">All learners</option>
+                    <option value="organic">Organic</option>
+                    <option value="paid">Paid</option>
+                </select>
+            </div>
+
+            <div class="stats">
+
+                <div>
+                    <small>VISITORS</small>
+                    <b id="visitors">10,000</b>
+                </div>
+
+                <div>
+                    <small>COMPLETIONS</small>
+                    <b id="complete">2,900</b>
+                </div>
+
+                <div>
+                    <small>ACTIVATION</small>
+                    <b id="rate">29%</b>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h3>Conversion funnel</h3>
+                <div id="funnel"></div>
+            </div>
+
+            <div class="grid">
+
+                <div class="panel">
+                    <h3>Week 1 retention · illustrative</h3>
+
+                    <div class="retrow">
+                        All
+                        <b>24%</b>
+                        <i style="width:24%"></i>
+                    </div>
+
+                    <div class="retrow">
+                        Organic
+                        <b>29%</b>
+                        <i style="width:29%"></i>
+                    </div>
+
+                    <div class="retrow">
+                        Paid
+                        <b>18%</b>
+                        <i style="width:18%"></i>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Analyst observation</h3>
+                    <p id="observation"></p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="row">
+
+            <div>
+                <div class="eyebrow">03 / METRIC DEFINITIONS</div>
+                <h2>Agree on the denominator.</h2>
+            </div>
+
+            <div class="metricgrid">
+
+                <div>
+                    <b>Activation</b>
+                    <span>
+                        New sign-ups completing one lesson within 24 hours
+                        ÷ new sign-ups
+                    </span>
+                </div>
+
+                <div>
+                    <b>W1 retention</b>
+                    <span>
+                        Activated users with a learning event on days 7–13
+                        ÷ activated users
+                    </span>
+                </div>
+
+                <div>
+                    <b>Lesson completion</b>
+                    <span>
+                        Users completing a lesson ÷ users starting one
+                    </span>
+                </div>
+
+                <div>
+                    <b>Guardrail</b>
+                    <span>
+                        Crash rate and unsubscribe rate during test
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="row">
+
+            <div>
+                <div class="eyebrow">04 / SQL EXAMPLE</div>
+                <h2>Make analysis reproducible.</h2>
+            </div>
+
+            <div>
+
+                <p>
+                    Example schema:
+                    <code>events(user_id,event_name,event_time,acquisition_channel)</code>.
+                    PostgreSQL-style funnel query:
+                </p>
+
+                <pre><code>WITH user_steps AS (
+    SELECT
+        user_id,
+        MIN(CASE WHEN event_name='visit' THEN event_time END) AS visit_at,
+        MIN(CASE WHEN event_name='signup' THEN event_time END) AS signup_at,
+        MIN(CASE WHEN event_name='lesson_start' THEN event_time END) AS start_at,
+        MIN(CASE WHEN event_name='lesson_complete' THEN event_time END) AS complete_at
+    FROM events
+    WHERE event_time >= '2026-01-01'
+      AND event_time < '2026-02-01'
+    GROUP BY user_id
+)
+SELECT
+    COUNT(*) FILTER (WHERE visit_at IS NOT NULL) AS visitors,
+    COUNT(*) FILTER (WHERE signup_at IS NOT NULL) AS signups,
+    COUNT(*) FILTER (WHERE start_at IS NOT NULL) AS starts,
+    COUNT(*) FILTER (WHERE complete_at IS NOT NULL) AS completions
+FROM user_steps;</code></pre>
+
+                <p>
+                    Production analysis must define event ordering,
+                    identity stitching, timezone and eligibility rules.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="row">
+
+            <div>
+                <div class="eyebrow">05 / EXPERIMENT PROPOSAL</div>
+                <h2>Reduce time to first learning value.</h2>
+            </div>
+
+            <div>
+
+                <h3>Hypothesis</h3>
+
+                <p>
+                    If new learners see a short guided first lesson
+                    immediately after signup, a greater share will
+                    complete a first lesson within 24 hours because
+                    the next action is clearer.
+                </p>
+
+                <h3>Test design</h3>
+
+                <ul>
+                    <li>Control: current onboarding.</li>
+                    <li>Variant: guided first-lesson prompt with time estimate.</li>
+                    <li>Primary metric: first-lesson completion within 24 hours.</li>
+                    <li>Guardrails: onboarding abandonment, crash rate and lesson quality feedback.</li>
+                    <li>Predefine sample size, duration and minimum detectable effect with an analyst.</li>
+                </ul>
+
+            </div>
+
+        </div>
+
+        <div class="row">
+
+            <div>
+                <div class="eyebrow">06 / PRODUCT DECISION</div>
+                <h2>Correlation is not cause.</h2>
+            </div>
+
+            <p>
+                The funnel shows where users leave, not why. Investigate
+                through interviews or session review, then segment by
+                device, acquisition source and experience. If the real
+                friction is technical performance or content mismatch,
+                onboarding copy will not solve it.
+            </p>
+
+        </div>
+
+        <div class="next">
+            <a href="../duenorth/index.html">Next: DueNorth →</a>
+            <a href="../../index.html">Portfolio ↑</a>
+        </div>
+
+    </main>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
